@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>幹事の段取り表｜忘年会・新年会、幹事は何をいつまでに？開催日から期限がわかる</title>
+<meta name="description" content="忘年会・新年会・飲み会の開催日を選ぶと、幹事のやること（声かけ・お店の予約・出欠の締め切り・案内・当日の集金・翌日の精算）が期限の日付と曜日つきで一覧になります。あと何日かもわかり、リストはコピーしてLINEに貼れます。登録不要・無料。">
+<link rel="canonical" href="https://hitotemaworks.github.io/kanji-dandori/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ひとてまワークス">
+<meta property="og:title" content="幹事の段取り表｜忘年会・新年会、幹事は何をいつまでに？">
+<meta property="og:description" content="開催日を選ぶだけで、幹事のやることと期限が日付・曜日つきでわかる。お店の予約はいつまで？出欠の締め切りは？をひと目で。">
+<meta property="og:url" content="https://hitotemaworks.github.io/kanji-dandori/">
+<meta property="og:image" content="https://hitotemaworks.github.io/og-image.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6677;
+    --line: #dde1e8; --accent: #2f6fde; --accent-text: #ffffff;
+    --good: #1c7c4a; --hl: #eaf1fd; --input: #ffffff; --warn: #b4441c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --card: #1d2128; --text: #e7eaf0; --muted: #a0a8b6;
+      --line: #333944; --accent: #6b9bf0; --accent-text: #0e1420;
+      --good: #5fc48d; --hl: #243149; --input: #262b33; --warn: #f08a62;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); line-height: 1.6;
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 8px 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 8px; }
+  .disclosure { color: var(--muted); font-size: .8rem; margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; }
+  label.field span { display: block; font-size: .9rem; color: var(--muted); margin-bottom: 4px; }
+  input[type="date"] {
+    font: inherit; color: var(--text); background: var(--input); width: 100%;
+    border: 1px solid var(--line); border-radius: 8px; padding: 7px 6px;
+  }
+  .opt { display: flex; align-items: center; gap: 6px; padding: 8px 0; cursor: pointer; }
+  select:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 10px; }
+  .summary div { background: var(--hl); border-radius: 10px; padding: 10px 6px; text-align: center; }
+  .summary .k { display: block; font-size: .8rem; color: var(--muted); }
+  .summary .v { display: block; font-size: 1.1rem; font-weight: 700; }
+  .summary .v.late { color: var(--warn); }
+  .msg { margin: 0 0 10px; }
+  .msg.err { color: var(--warn); font-weight: 600; }
+  .note { color: var(--muted); font-size: .85rem; margin: 10px 0 0; }
+  .note.next { color: var(--text); font-weight: 600; }
+  ol.steps { list-style: none; margin: 0; padding: 0; }
+  ol.steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  ol.steps li:last-child { border-bottom: 0; }
+  ol.steps input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; }
+  .when { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+  .when .date { font-weight: 700; }
+  .when .rel { font-size: .8rem; color: var(--muted); }
+  .badge { font-size: .75rem; font-weight: 700; border-radius: 4px; padding: 0 6px; }
+  li[data-state="late"] .badge { color: var(--warn); border: 1px solid var(--warn); }
+  li[data-state="today"] .badge { color: var(--accent); border: 1px solid var(--accent); }
+  li[data-state="todo"] .badge { color: var(--muted); border: 1px solid var(--line); }
+  .what { font-weight: 600; }
+  .detail { color: var(--muted); font-size: .88rem; }
+  .detail a { color: var(--accent); }
+  li.done .what, li.done .when { text-decoration: line-through; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  button {
+    font: inherit; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer;
+    background: var(--accent); color: var(--accent-text); font-weight: 600;
+  }
+  #copied { color: var(--good); font-size: .85rem; }
+  .shop { margin: 0; font-size: .9rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .shop a { color: var(--accent); }
+  .pr { font-size: .7rem; font-weight: 700; border: 1px solid var(--muted); color: var(--muted); border-radius: 4px; padding: 0 4px; line-height: 1.5; }
+  details { border-top: 1px solid var(--line); padding: 10px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p, details ul { margin: 8px 0 0; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 24px; }
+  footer a { color: inherit; }
+  .related h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  .related ul { margin: 0; padding-left: 1.2em; }
+  .related li { margin-bottom: 6px; color: var(--muted); font-size: .93rem; }
+  .related a { color: var(--accent); font-weight: 600; }
+  @media (max-width: 420px) {
+    .summary .v { font-size: .95rem; }
+  }
+  @media print {
+    body { background: #fff; color: #000; }
+    .card { border: 0; padding: 0; }
+    .actions, .shop, .related, footer, .disclosure, #faq { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>幹事の段取り表</h1>
+  <p class="lead">忘年会・新年会・歓送迎会などの開催日を選ぶと、幹事が「何を・いつまでに」やればよいかが、期限の日付と曜日つきで一覧になります。今日から見てあと何日か、期限を過ぎた項目はどれかもひと目でわかります。</p>
+  <p class="disclosure">※このページには広告（楽天アフィリエイト）のリンクが含まれます。</p>
+
+  <section class="card" aria-labelledby="in-h">
+    <h2 id="in-h">開催日</h2>
+    <div class="inputs">
+      <label class="field"><span>開催日</span><input type="date" id="d" aria-label="開催日"></label>
+      <label class="opt"><input type="checkbox" id="big"> 20人以上・貸切</label>
+    </div>
+    <p class="note">12月の開催と、20人以上・貸切の会は、お店が埋まりやすいので予約の期限を1週間ずつ早めています。</p>
+  </section>
+
+  <section class="card" aria-labelledby="out-h" aria-live="polite">
+    <h2 id="out-h">やること一覧</h2>
+    <p class="msg" id="msg"></p>
+    <div class="summary" id="summary">
+      <div><span class="k">開催日まで</span><span class="v" id="left"></span></div>
+      <div><span class="k">済んだ項目</span><span class="v" id="progress"></span></div>
+      <div><span class="k">期限を過ぎた項目</span><span class="v" id="late"></span></div>
+    </div>
+    <p class="note next" id="next"></p>
+    <ol class="steps" id="steps"></ol>
+    <div class="actions" id="actions">
+      <button type="button" id="copy">やることリストをコピー</button>
+      <span id="copied" role="status"></span>
+    </div>
+    <p class="note">チェックは画面の中だけのしるしで、保存はしません。印刷するときはブラウザの印刷を使うと、一覧だけが印刷されます。</p>
+  </section>
+
+  <section class="card related" aria-labelledby="related-h">
+    <h2 id="related-h">あわせてどうぞ</h2>
+    <ul>
+      <li><a href="../warikan-keisha/">傾斜割り勘計算</a> … 上司は多め・新人は少なめなど、倍率をつけた会費を100円単位で計算します。2週間前に会費の決め方を決めるときに。</li>
+      <li><a href="https://note.com/hitotemaworks/n/nb4790ddd9f08" target="_blank" rel="noopener">忘年会の割り勘でもめないために｜幹事が先に決めておく3つのこと</a>（note・無料の記事）… 均等か傾斜か・倍率の決め方・端数の扱いを、お店に行く前に決めておく段取りです。</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-label="関連する商品">
+    <p class="shop" id="shop"><span class="pr">PR</span>幹事の準備に（楽天市場で探す）：</p>
+  </section>
+
+  <section class="card" id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">使い方・よくある質問</h2>
+    <details open>
+      <summary>使い方</summary>
+      <p>開催日を選ぶだけです。4週間前の声かけから翌日の会計報告まで、8つのやることが期限の早い順に並びます。期限を過ぎた項目には「過ぎています」と出るので、急な幹事でも何から手を付ければよいかがわかります。済んだ項目にチェックを付けると線が引かれます。「やることリストをコピー」で、期限つきの一覧を LINE やメモに貼れます。</p>
+    </details>
+    <details>
+      <summary>幹事は何週間前から動けばいいですか？</summary>
+      <p>このページでは、開催日の4週間前に日にち・時間・予算を決めて声をかけ、3週間前にお店を予約し、2週間前に出欠を締め切る流れを目安にしています。人数が決まらないと予約もしにくいので、最初の声かけで「出欠の締め切り日」を一緒に伝えておくと、あとが楽になります。</p>
+    </details>
+    <details>
+      <summary>忘年会のお店の予約は、いつまでにすればいいですか？</summary>
+      <p>12月は忘年会でお店が埋まりやすく、金曜日や大人数の席は特に早く埋まります。そのため、このページでは12月の開催ならお店の予約を4週間前に、20人以上・貸切なら同じく1週間早めにしています（両方なら5週間前）。人数が決まっていなくても、仮の人数で先に席を押さえ、確定したら伝える形でかまいません。</p>
+    </details>
+    <details>
+      <summary>会費はどう決めればいいですか？</summary>
+      <p>全員同じ額にする「均等割り」と、上司は多め・新人は少なめにする「傾斜割り」があります。誰が何倍かを決めたら、<a href="../warikan-keisha/">傾斜割り勘計算</a>で1人あたりの会費を出せます。案内を送る前（2週間前ごろ）に決めておくと、当日の集金がスムーズです。</p>
+    </details>
+    <details>
+      <summary>キャンセル料はいつからかかりますか？</summary>
+      <p>お店やコースによって違います。予約するときに「何日前から、いくらかかるか」「人数の変更はいつまでできるか」を聞いて、メモしておいてください。このページの「3日前：お店に最終人数を伝える」は目安なので、お店の締め切りのほうが早ければ、そちらに合わせてください。</p>
+    </details>
+    <details>
+      <summary>当日の集金で気をつけることは？</summary>
+      <p>おつりが要らないように、会費は千円単位にしておくと楽です。前日までに千円札と小銭を用意し、受付で名簿にしるしを付けながら集めると、払い忘れや二重払いを防げます。余りや足りない分は、翌日の会計報告で全員に伝えましょう。</p>
+    </details>
+    <details>
+      <summary>入力した内容は保存されますか？</summary>
+      <p>保存も送信もしません。日付の計算はお使いのブラウザの中だけで行い、チェックもページを閉じると消えます。</p>
+    </details>
+  </section>
+
+  <footer><a href="../">ひとてまワークス</a> ・ 登録不要・無料</footer>
+</main>
+
+<script>
+(() => {
+  const WD = ["日", "月", "火", "水", "木", "金", "土"];
+  // [記号, 開催日の何日前（マイナスは後）, やること, くわしく]
+  const STEPS = [
+    ["call", 30, "日にち・時間・予算を決めて、参加者に声をかける", "出欠の締め切り日（{call}）も一緒に伝えると、あとが楽です。"],
+    ["shop", 21, "お店を選んで予約する（人数は仮でよい）", "予約のときに、キャンセル料が何日前からかかるか・人数の変更はいつまでかを聞いてメモしておきます。"],
+    ["count", 14, "出欠を締め切り、人数を確定。会費の決め方を決める", "均等か傾斜か、端数の扱いを決めます。倍率をつけるなら <a href=\"../warikan-keisha/\">傾斜割り勘計算</a> で。"],
+    ["guide", 7, "案内を送る。乾杯・締めのあいさつをお願いする", "日時・お店の名前と地図・会費・当日の連絡先を1通にまとめます。"],
+    ["final", 3, "お店に最終の人数を伝える", "キャンセル料がかかり始める前に。お店の締め切りが早ければそちらに合わせます。"],
+    ["eve", 1, "前日の連絡と、集金の準備", "集合時間と場所をもう一度連絡。おつり用の千円札・小銭、集金袋、参加者の名簿を用意します。"],
+    ["day", 0, "当日：受付で集金・お店で会計・忘れ物の確認", "二次会があれば、別会計にするかをここで案内します。"],
+    ["after", -1, "翌日：お礼と会計の報告", "余りや足りない分、立て替えの精算を伝えて終わりです。"],
+  ];
+  const $ = (id) => document.getElementById(id);
+  const DAY = 86400000;
+
+  const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+  const pad = (v) => String(v).padStart(2, "0");
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const jp = (d) => `${d.getMonth() + 1}月${d.getDate()}日（${WD[d.getDay()]}）`;
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const diff = (a, b) => Math.round((a - b) / DAY); // a − b（日）
+  function parse(v) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "");
+    if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return d.getMonth() === +m[2] - 1 ? d : null;
+  }
+
+  // お店の予約は、12月の開催・20人以上・貸切でそれぞれ1週間前倒し
+  function offsetOf(key, base, event, big) {
+    if (key !== "shop") return base;
+    return base + (event.getMonth() === 11 ? 7 : 0) + (big ? 7 : 0);
+  }
+  function plan(event, big) {
+    return STEPS.map(([key, before, what, detail]) => {
+      const off = offsetOf(key, before, event, big);
+      return { key, off, date: addDays(event, -off), what, detail };
+    });
+  }
+
+  let current = [];
+  const done = new Set();
+
+  function err(text) {
+    $("msg").textContent = text;
+    $("msg").className = "msg err";
+    $("summary").hidden = true;
+    $("actions").hidden = true;
+    $("next").textContent = "";
+    $("steps").innerHTML = "";
+    current = [];
+  }
+
+  function relText(n) {
+    if (n < 0) return { state: "late", badge: "過ぎています", rel: `${-n}日前に過ぎました` };
+    if (n === 0) return { state: "today", badge: "今日まで", rel: "今日が期限" };
+    return { state: "todo", badge: `あと${n}日`, rel: "" };
+  }
+
+  function render() {
+    const event = parse($("d").value);
+    if (!event) return err("開催日を選んでください。");
+    const t = today();
+    const left = diff(event, t);
+    if (left < 0) return err("開催日が過ぎています。これから開く会の日付を選んでください。");
+    if (left > 730) return err("開催日は2年以内の日付を選んでください。");
+
+    const big = $("big").checked;
+    current = plan(event, big);
+    $("msg").className = "msg";
+    $("msg").textContent = `${event.getFullYear()}年${jp(event)}に開く会の段取りです${event.getMonth() === 11 ? "（12月の開催なので予約を早めています）" : ""}。`;
+    $("summary").hidden = false;
+    $("actions").hidden = false;
+    $("left").textContent = left === 0 ? "今日" : `あと${left}日`;
+
+    const call = current.find((s) => s.key === "count");
+    const ol = $("steps");
+    ol.innerHTML = "";
+    let late = 0;
+    for (const s of current) {
+      const r = relText(diff(s.date, t));
+      if (r.state === "late" && !done.has(s.key)) late++;
+      const li = document.createElement("li");
+      li.dataset.step = s.key;
+      li.dataset.date = iso(s.date);
+      li.dataset.state = r.state;
+      if (done.has(s.key)) li.classList.add("done");
+      const label = s.off > 0 ? `${s.off}日前` : s.off === 0 ? "当日" : `${-s.off}日後`;
+      const id = `ck-${s.key}`;
+      li.innerHTML =
+        `<input type="checkbox" id="${id}" aria-label="${s.what}を済みにする"${done.has(s.key) ? " checked" : ""}>` +
+        `<div><div class="when"><span class="date">${jp(s.date)}まで</span><span class="rel">${label}${r.rel ? "・" + r.rel : ""}</span><span class="badge">${r.badge}</span></div>` +
+        `<label class="what" for="${id}">${s.what}</label>` +
+        `<div class="detail">${s.detail.replace("{call}", jp(call.date))}</div></div>`;
+      li.querySelector("input").addEventListener("change", (e) => {
+        if (e.target.checked) done.add(s.key); else done.delete(s.key);
+        render();
+      });
+      ol.appendChild(li);
+    }
+    $("late").textContent = `${late}件`;
+    $("late").classList.toggle("late", late > 0);
+    $("progress").textContent = `${done.size} / ${current.length}`;
+
+    const nx = current.find((s) => !done.has(s.key) && diff(s.date, t) >= 0);
+    const lateFirst = current.find((s) => !done.has(s.key) && diff(s.date, t) < 0);
+    if (lateFirst) {
+      $("next").textContent = `まず急ぐこと：${lateFirst.what}（期限の${jp(lateFirst.date)}を過ぎています）`;
+    } else if (nx) {
+      $("next").textContent = `次にやること：${nx.what}（${jp(nx.date)}まで）`;
+    } else {
+      $("next").textContent = "すべて済みました。おつかれさまでした。";
+    }
+  }
+
+  function listText() {
+    const event = parse($("d").value);
+    const lines = [`【幹事の段取り】開催 ${event.getFullYear()}年${jp(event)}`];
+    for (const s of current) lines.push(`${done.has(s.key) ? "☑" : "□"} ${jp(s.date)}まで：${s.what}`);
+    return lines.join("\n");
+  }
+
+  $("copy").addEventListener("click", async () => {
+    if (!current.length) return;
+    try {
+      await navigator.clipboard.writeText(listText());
+      $("copied").textContent = "コピーしました";
+    } catch (e) {
+      $("copied").textContent = "コピーできませんでした。一覧を長押しして選んでください。";
+    }
+  });
+
+  // 楽天アフィリエイト（検索結果行き）
+  const RAKUTEN_AFF_ID = "59e17ee6.acecc8a1.59e17ee7.58d95c3a";
+  const rakuten = (kw) =>
+    `https://hb.afl.rakuten.co.jp/ichiba/${RAKUTEN_AFF_ID}/?pc=` +
+    encodeURIComponent(`https://search.rakuten.co.jp/search/mall/${encodeURIComponent(kw)}/`) + "&link_type=text";
+  for (const kw of ["集金袋", "ビンゴゲーム セット", "忘年会 景品"]) {
+    const a = document.createElement("a");
+    a.href = rakuten(kw);
+    a.target = "_blank";
+    a.rel = "nofollow sponsored noopener";
+    a.textContent = kw;
+    a.setAttribute("aria-label", `楽天市場で「${kw}」を検索（広告・新しいタブ）`);
+    $("shop").append(a);
+  }
+
+  // 最初は4週間後以降の最初の金曜日
+  let def = addDays(today(), 28);
+  while (def.getDay() !== 5) def = addDays(def, 1);
+  $("d").value = iso(def);
+  $("d").min = iso(today());
+  $("d").addEventListener("change", () => { done.clear(); render(); });
+  $("d").addEventListener("input", () => { done.clear(); render(); });
+  $("big").addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>
