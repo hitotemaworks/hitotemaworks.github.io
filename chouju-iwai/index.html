@@ -63,8 +63,11 @@
   tr.cur td { background: var(--hl); font-weight: 700; }
   tr.past td { color: var(--muted); }
   .note { color: var(--muted); font-size: .85rem; margin: 10px 0 0; }
-  .shop { margin: 0; font-size: .9rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-  .shop a { color: var(--accent); }
+  .aff { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .aff-h { margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .aff-note { margin: 6px 0 10px; color: var(--muted); font-size: .88rem; }
+  .aff-btns { display: flex; flex-direction: column; gap: 8px; }
+  .aff-btns a { display: block; padding: 9px 12px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); text-decoration: none; font-size: .92rem; background: var(--card); }
   .pr { font-size: .7rem; font-weight: 700; border: 1px solid var(--muted); color: var(--muted); border-radius: 4px; padding: 0 4px; line-height: 1.5; }
   details { border-top: 1px solid var(--line); padding: 10px 0; }
   details:first-of-type { border-top: 0; }
@@ -112,6 +115,11 @@
       <div><span class="k">この年のお祝い<br><small id="way-label"></small></span><span class="v" id="judge"></span></div>
     </div>
     <p class="note" id="next"></p>
+    <div class="aff" id="aff" hidden>
+      <p class="aff-h"><span class="pr">PR</span><span id="aff-title"></span></p>
+      <p class="aff-note" id="aff-note"></p>
+      <div class="aff-btns" id="aff-btns"></div>
+    </div>
     <h3>あなたの長寿祝いの一覧</h3>
     <table aria-label="長寿祝いの一覧">
       <thead><tr><th>お祝い</th><th>満年齢で</th><th>数え年で</th></tr></thead>
@@ -136,10 +144,6 @@
       <li><a href="../nenrei-hayamihyo/">年齢・干支・和暦 早見表</a> … 生年月日から満年齢・干支・和暦と、入学・卒業の年月がわかります。</li>
       <li><a href="../yakudoshi-hayamihyo/">厄年早見表・チェッカー</a> … 生まれ年と性別で、前厄・本厄・後厄の年が数え年でわかります。</li>
     </ul>
-  </section>
-
-  <section class="card" aria-label="関連する商品">
-    <p class="shop" id="shop"><span class="pr">PR</span>楽天市場で探す：</p>
   </section>
 
   <section class="card" aria-labelledby="faq-h">
@@ -228,6 +232,7 @@
     $("msg").className = "msg err";
     $("summary").hidden = true;
     $("next").textContent = "";
+    $("aff").hidden = true;
     $("mine").innerHTML = "";
     renderTable(Number.isFinite(t) ? t : TY);
   }
@@ -255,6 +260,7 @@
     } else {
       $("next").textContent = "百寿（100歳）を過ぎました。これから先は毎年がお祝いです。";
     }
+    renderAff(hit, nx, b, t, w);
 
     const mine = $("mine");
     mine.innerHTML = "";
@@ -294,14 +300,39 @@
   const rakuten = (kw) =>
     `https://hb.afl.rakuten.co.jp/ichiba/${RAKUTEN_AFF_ID}/?pc=` +
     encodeURIComponent(`https://search.rakuten.co.jp/search/mall/${encodeURIComponent(kw)}/`) + "&link_type=text";
-  for (const kw of ["還暦祝い プレゼント", "米寿 祝い", "長寿祝い 名入れ"]) {
-    const a = document.createElement("a");
-    a.href = rakuten(kw);
-    a.target = "_blank";
-    a.rel = "nofollow sponsored noopener";
-    a.textContent = kw;
-    a.setAttribute("aria-label", `楽天市場で「${kw}」を検索（広告・新しいタブ）`);
-    $("shop").append(a);
+  // 2026-12-11 アフィリエイト担当の案：その年（当たらなければ3年以内の次）のお祝いの名前で、結果のすぐ下に置く。
+  // 色は三越の長寿祝いの案内（mitsukoshi.mistore.jp/sogogift/media/gajyu.html）で確かめた。百寿は「なし」。
+  // 語はすべてこの AFF_KW に書く（deploy.py --aff がここから行き先を確かめる）。
+  const AFF_KW = {
+    還暦: ["還暦祝い ちゃんちゃんこ", "還暦祝い 赤 プレゼント", "還暦祝い 名入れ"],
+    古希: ["古希 祝い プレゼント", "古希 祝い 紫", "古希 祝い 名入れ"],
+    喜寿: ["喜寿 祝い プレゼント", "喜寿 祝い 紫", "喜寿 祝い 名入れ"],
+    傘寿: ["傘寿 祝い プレゼント", "傘寿 祝い 金茶", "傘寿 祝い 名入れ"],
+    米寿: ["米寿 祝い プレゼント", "米寿 祝い 金茶", "米寿 祝い 名入れ"],
+    卒寿: ["卒寿 祝い プレゼント", "卒寿 祝い 白", "卒寿 祝い 名入れ"],
+    白寿: ["白寿 祝い プレゼント", "白寿 祝い 白", "白寿 祝い 名入れ"],
+    百寿: ["百寿 祝い プレゼント", "百寿 祝い 名入れ", "長寿祝い カタログギフト"],
+  };
+  const COLOR = { 還暦: "赤", 古希: "紫", 喜寿: "紫", 傘寿: "金茶", 米寿: "金茶", 卒寿: "白", 白寿: "白" };
+  function renderAff(hit, nx, b, t, w) {
+    const target = hit || nx;
+    if (!target) { $("aff").hidden = true; return; }
+    const name = target[0];
+    const y = hit ? t : yearOf(b, nx[2], w);
+    if (!hit && y - t > 3) { $("aff").hidden = true; return; } // 次のお祝いが4年以上先なら出さない
+    $("aff").hidden = false;
+    $("aff-title").textContent = hit ? `${t}年の${name}のお祝いを選ぶなら` : `次の${name}（${y}年）のお祝いに`;
+    const col = COLOR[name] ? `${name}のお祝いの色は${COLOR[name]}とされています。` : "";
+    $("aff-note").textContent = `${col}名入れの品は作るのに日数がかかることがあるので、早めに選んでおくと安心です。`;
+    $("aff-btns").replaceChildren(...AFF_KW[name].map((kw) => {
+      const a = document.createElement("a");
+      a.href = rakuten(kw);
+      a.target = "_blank";
+      a.rel = "nofollow sponsored noopener";
+      a.textContent = `楽天市場で「${kw}」を見る`;
+      a.setAttribute("aria-label", `楽天市場で「${kw}」を検索（広告・新しいタブ）`);
+      return a;
+    }));
   }
 
   const years = [];
