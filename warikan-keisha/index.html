@@ -90,8 +90,11 @@
   .guide h3 { font-size: .98rem; margin: 14px 0 6px; }
   .guide h3:first-of-type { margin-top: 0; }
   .guide b { color: var(--text); }
-  .shop { font-size: .93rem; color: var(--muted); margin: 10px 0 0; }
-  .shop a { color: var(--accent); margin-right: 10px; display: inline-block; }
+  .aff { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .aff-h { margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .aff-note { margin: 6px 0 10px; color: var(--muted); font-size: .88rem; }
+  .aff-btns { display: flex; flex-direction: column; gap: 8px; }
+  .aff-btns a { display: block; padding: 9px 12px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); text-decoration: none; font-size: .92rem; background: var(--card); }
   .pr { display: inline-block; font-size: .7rem; border: 1px solid var(--muted); border-radius: 4px; padding: 0 4px; margin-right: 6px; color: var(--muted); }
 </style>
 </head>
@@ -141,6 +144,11 @@
       <button type="button" class="primary" id="copy">結果をコピー</button>
       <span class="copied" id="copied" hidden>コピーしました</span>
     </div>
+      <div class="aff" id="aff">
+      <p class="aff-h"><span class="pr">PR</span><span id="aff-title"></span></p>
+      <p class="aff-note" id="aff-note">当日の集金は、名簿と集金袋、おつり用の千円札を前日までにそろえておくと受付が早く終わります。景品は、かさばる物を目録（パネル）にすると当日の荷物が減ります。</p>
+      <div class="aff-btns" id="aff-btns"></div>
+    </div>
   </section>
 
   <section class="card guide" aria-labelledby="guide-h">
@@ -167,7 +175,6 @@
       <li>二次会は別会計にするか</li>
     </ol>
     <p>決まったら「結果をコピー」で金額の一覧をコピーして、グループのチャットに貼れます。</p>
-    <p class="shop" id="shop"><span class="pr">PR</span>幹事の準備に（楽天市場で探す）：</p>
   </section>
 
   <section class="card related" aria-labelledby="related-h">
@@ -345,15 +352,32 @@
     `https://hb.afl.rakuten.co.jp/ichiba/${RAKUTEN_AFF_ID}/?pc=` +
     encodeURIComponent(`https://search.rakuten.co.jp/search/mall/${encodeURIComponent(kw)}/`) +
     "&link_type=text";
-  for (const kw of ["忘年会 景品", "ビンゴ 景品 セット", "集金袋"]) {
+  // 2026-12-11 アフィリエイト担当の案（analytics/affiliate_plan_2026-12-11.md）：結果のすぐ下に、時期で行事の名前を変えて置く。
+  // 語はすべてこの AFF_KW に書く（deploy.py --aff がここから行き先を確かめる）。
+  const AFF_KW = {
+    忘年会: ["忘年会 景品", "景品 目録 パネル", "集金袋"],
+    新年会: ["新年会 景品", "景品 目録 パネル", "集金袋"],
+    歓送迎会: ["歓送迎会 景品", "景品 目録 パネル", "集金袋"],
+    飲み会: ["飲み会 景品", "景品 目録 パネル", "集金袋"],
+  };
+  function season(d) { // 11/1〜12/24 忘年会、12/25〜2/20 新年会、2/21〜4/30 歓送迎会、ほかは飲み会
+    const md = (d.getMonth() + 1) * 100 + d.getDate();
+    if (md >= 1101 && md <= 1224) return "忘年会";
+    if (md >= 1225 || md <= 220) return "新年会";
+    if (md <= 430) return "歓送迎会";
+    return "飲み会";
+  }
+  const ev = season(new Date());
+  $("aff-title").textContent = `${ev}の幹事の準備に`;
+  $("aff-btns").replaceChildren(...AFF_KW[ev].map((kw) => {
     const a = document.createElement("a");
     a.href = rakuten(kw);
     a.target = "_blank";
     a.rel = "nofollow sponsored noopener";
-    a.textContent = kw;
+    a.textContent = `楽天市場で「${kw}」を見る`;
     a.setAttribute("aria-label", `楽天市場で「${kw}」を検索（広告・新しいタブ）`);
-    $("shop").append(a);
-  }
+    return a;
+  }));
 
   document.addEventListener("input", calc);
   document.addEventListener("change", calc);

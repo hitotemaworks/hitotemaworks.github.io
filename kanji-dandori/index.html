@@ -77,8 +77,11 @@
     background: var(--accent); color: var(--accent-text); font-weight: 600;
   }
   #copied { color: var(--good); font-size: .85rem; }
-  .shop { margin: 0; font-size: .9rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-  .shop a { color: var(--accent); }
+  .aff { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .aff-h { margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .aff-note { margin: 6px 0 10px; color: var(--muted); font-size: .88rem; }
+  .aff-btns { display: flex; flex-direction: column; gap: 8px; }
+  .aff-btns a { display: block; padding: 9px 12px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); text-decoration: none; font-size: .92rem; background: var(--card); }
   .pr { font-size: .7rem; font-weight: 700; border: 1px solid var(--muted); color: var(--muted); border-radius: 4px; padding: 0 4px; line-height: 1.5; }
   details { border-top: 1px solid var(--line); padding: 10px 0; }
   details:first-of-type { border-top: 0; }
@@ -96,7 +99,7 @@
   @media print {
     body { background: #fff; color: #000; }
     .card { border: 0; padding: 0; }
-    .actions, .shop, .related, footer, .disclosure, #faq { display: none; }
+    .actions, .aff, .related, footer, .disclosure, #faq { display: none; }
   }
 </style>
 </head>
@@ -130,6 +133,11 @@
       <span id="copied" role="status"></span>
     </div>
     <p class="note">チェックは画面の中だけのしるしで、保存はしません。印刷するときはブラウザの印刷を使うと、一覧だけが印刷されます。</p>
+      <div class="aff" id="aff" hidden>
+      <p class="aff-h"><span class="pr">PR</span><span id="aff-title"></span></p>
+      <p class="aff-note" id="aff-note"></p>
+      <div class="aff-btns" id="aff-btns"></div>
+    </div>
   </section>
 
   <section class="card related" aria-labelledby="related-h">
@@ -142,9 +150,6 @@
     </ul>
   </section>
 
-  <section class="card" aria-label="関連する商品">
-    <p class="shop" id="shop"><span class="pr">PR</span>幹事の準備に（楽天市場で探す）：</p>
-  </section>
 
   <section class="card" id="faq" aria-labelledby="faq-h">
     <h2 id="faq-h">使い方・よくある質問</h2>
@@ -231,6 +236,7 @@
     $("msg").className = "msg err";
     $("summary").hidden = true;
     $("actions").hidden = true;
+    $("aff").hidden = true;
     $("next").textContent = "";
     $("steps").innerHTML = "";
     current = [];
@@ -257,6 +263,7 @@
     $("summary").hidden = false;
     $("actions").hidden = false;
     $("left").textContent = left === 0 ? "今日" : `あと${left}日`;
+    renderAff(event, left);
 
     const call = current.find((s) => s.key === "count");
     const ol = $("steps");
@@ -320,14 +327,37 @@
   const rakuten = (kw) =>
     `https://hb.afl.rakuten.co.jp/ichiba/${RAKUTEN_AFF_ID}/?pc=` +
     encodeURIComponent(`https://search.rakuten.co.jp/search/mall/${encodeURIComponent(kw)}/`) + "&link_type=text";
-  for (const kw of ["集金袋", "ビンゴゲーム セット", "忘年会 景品"]) {
-    const a = document.createElement("a");
-    a.href = rakuten(kw);
-    a.target = "_blank";
-    a.rel = "nofollow sponsored noopener";
-    a.textContent = kw;
-    a.setAttribute("aria-label", `楽天市場で「${kw}」を検索（広告・新しいタブ）`);
-    $("shop").append(a);
+  // 2026-12-11 アフィリエイト担当の案（analytics/affiliate_plan_2026-12-11.md）：やること一覧のすぐ下に、
+  // 開催日で行事の名前を変え、開催日まで14日以上あるときだけビンゴを出す（届くまでの日数があるため）。
+  // 語はすべてこの AFF_KW に書く（deploy.py --aff がここから行き先を確かめる）。
+  const AFF_KW = {
+    忘年会: ["忘年会 景品"], 新年会: ["新年会 景品"], 歓送迎会: ["歓送迎会 景品"], 飲み会: ["飲み会 景品"],
+    early: ["ビンゴゲーム セット"], late: ["景品 目録 パネル"], always: ["集金袋"],
+  };
+  function eventName(d) { // 11/1〜12/31 忘年会、1/1〜2/20 新年会、2/21〜4/30 歓送迎会、ほかは飲み会
+    const md = (d.getMonth() + 1) * 100 + d.getDate();
+    if (md >= 1101) return "忘年会";
+    if (md <= 220) return "新年会";
+    if (md <= 430) return "歓送迎会";
+    return "飲み会";
+  }
+  function renderAff(event, left) {
+    const ev = eventName(event);
+    const kws = [...AFF_KW[ev], ...(left >= 14 ? AFF_KW.early : AFF_KW.late), ...AFF_KW.always];
+    $("aff-title").textContent = `${ev}の景品と集金の準備に`;
+    $("aff-note").textContent = left >= 14
+      ? "景品は配送に日数がかかることがあります。開催日から逆算して、届く日を確かめてから注文を。前日までに集金袋・名簿・おつり用の小銭をひとまとめにしておくと当日あわてません。"
+      : "開催日が近いので、届く日を確かめてから注文を。かさばる景品は目録（パネル）にすると当日の荷物が減ります。前日までに集金袋・名簿・おつり用の小銭をひとまとめに。";
+    $("aff-btns").replaceChildren(...kws.map((kw) => {
+      const a = document.createElement("a");
+      a.href = rakuten(kw);
+      a.target = "_blank";
+      a.rel = "nofollow sponsored noopener";
+      a.textContent = `楽天市場で「${kw}」を見る`;
+      a.setAttribute("aria-label", `楽天市場で「${kw}」を検索（広告・新しいタブ）`);
+      return a;
+    }));
+    $("aff").hidden = false;
   }
 
   // 最初は4週間後以降の最初の金曜日
