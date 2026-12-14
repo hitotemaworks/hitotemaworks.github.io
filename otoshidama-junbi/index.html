@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お年玉計算ツール｜学年別の合計・ポチ袋と新札の枚数がわかる【無料】</title>
+<meta name="description" content="お年玉の合計を学年別に計算。学年と人数、1人いくらを入れると、合計・内訳・ポチ袋の枚数と、一万円札・五千円札・千円札・500円玉・100円玉の枚数まで出ます。予算の残り・不足も。新札を用意する前に。登録不要・無料。">
+<link rel="canonical" href="https://hitotemaworks.github.io/otoshidama-junbi/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ひとてまワークス">
+<meta property="og:title" content="お年玉、全部でいくら？お札は何枚？｜学年別に計算">
+<meta property="og:description" content="学年と人数、1人いくらを入れるだけ。合計とポチ袋、お札・硬貨の枚数まで出ます。入力は保存も送信もしません。">
+<meta property="og:url" content="https://hitotemaworks.github.io/otoshidama-junbi/">
+<meta property="og:image" content="https://hitotemaworks.github.io/og-image.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6677;
+    --line: #dde1e8; --accent: #2f6fde; --accent-text: #ffffff;
+    --good: #1c7c4a; --hl: #eaf1fd; --input: #ffffff; --warn: #b4441c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --card: #1d2128; --text: #e7eaf0; --muted: #a0a8b6;
+      --line: #333944; --accent: #6b9bf0; --accent-text: #0e1420;
+      --good: #5fc48d; --hl: #243149; --input: #262b33; --warn: #f08a62;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); line-height: 1.6;
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 8px 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 8px; }
+  .disclosure { color: var(--muted); font-size: .8rem; margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  .prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  label.field span { display: block; font-size: .9rem; color: var(--muted); margin-bottom: 4px; }
+  select, input {
+    font: inherit; color: var(--text); background: var(--input); width: 100%;
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 6px;
+  }
+  select:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .yen { display: flex; align-items: center; gap: 6px; }
+  .yen input { text-align: right; }
+  .kids { display: flex; flex-direction: column; gap: 8px; }
+  .kid { display: grid; grid-template-columns: minmax(0, 1fr) 84px 44px; gap: 8px; align-items: center; }
+  .kid .amt { grid-column: 1 / -1; font-size: .82rem; color: var(--muted); margin: -4px 0 2px; }
+  button {
+    font: inherit; border-radius: 8px; padding: 8px 12px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  button.primary { background: var(--accent); color: var(--accent-text); }
+  button.del { padding: 8px 0; border-color: var(--line); color: var(--muted); }
+  .row-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 4px 0 10px; }
+  .summary div { background: var(--hl); border-radius: 10px; padding: 10px 8px; text-align: center; }
+  .summary .k { display: block; font-size: .8rem; color: var(--muted); }
+  .summary .v { display: block; font-size: 1.15rem; font-weight: 700; }
+  .msg { margin: 0 0 10px; }
+  .msg.err { color: var(--warn); font-weight: 600; }
+  .over { color: var(--warn); font-weight: 700; }
+  .ok { color: var(--good); font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: .8rem; color: var(--muted); font-weight: 600; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  h3 { font-size: .95rem; margin: 16px 0 6px; }
+  .note { color: var(--muted); font-size: .85rem; margin: 10px 0 0; }
+  ul.bags { margin: 0; padding-left: 1.2em; }
+  ul.bags li { margin-bottom: 4px; }
+  .aff { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .aff-h { margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .aff-note { margin: 6px 0 10px; color: var(--muted); font-size: .88rem; }
+  .aff-btns { display: flex; flex-direction: column; gap: 8px; }
+  .aff-btns a { display: block; padding: 9px 12px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); text-decoration: none; font-size: .92rem; background: var(--card); }
+  .pr { font-size: .7rem; font-weight: 700; border: 1px solid var(--muted); color: var(--muted); border-radius: 4px; padding: 0 4px; line-height: 1.5; }
+  details { border-top: 1px solid var(--line); padding: 10px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 0; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 24px; }
+  footer a { color: inherit; }
+  .related h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  .related ul { margin: 0; padding-left: 1.2em; }
+  .related li { margin-bottom: 6px; color: var(--muted); font-size: .93rem; }
+  .related a { color: var(--accent); font-weight: 600; }
+  @media (max-width: 420px) {
+    .summary .v { font-size: 1rem; }
+    th, td { padding: 6px 4px; }
+    table { font-size: .88rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>お年玉計算ツール｜合計とお札の枚数を学年別に</h1>
+  <p class="lead">元日の朝に「千円札が足りない」とならないように。渡す子の学年と人数、1人いくらを入れると、合計・ポチ袋の枚数・用意するお札と硬貨の枚数が前の日までに分かります。</p>
+  <p class="disclosure">※このページには広告（楽天アフィリエイト）のリンクが含まれます。</p>
+
+  <section class="card" aria-labelledby="price-h">
+    <h2 id="price-h">学年ごとの金額（1人あたり）</h2>
+    <div class="prices" id="prices"></div>
+    <p class="note">初期値は使い方を見てもらうための入力例で、相場ではありません。ご家庭や親戚どうしの決まりに書き換えてください。100円単位、渡さない区分は0円にします。</p>
+  </section>
+
+  <section class="card" aria-labelledby="kids-h">
+    <h2 id="kids-h">渡す子ども（学年 × 人数）</h2>
+    <div class="kids" id="kids"></div>
+    <div class="row-btns">
+      <button type="button" id="add">＋ 行を足す</button>
+    </div>
+    <p class="note">学年は、お年玉を渡す時期（1月）の学年です。生年月日から学年がわからないときは <a href="../gakunen-hayamihyo/">学年早見表</a> で確かめられます。</p>
+  </section>
+
+  <section class="card" aria-labelledby="budget-h">
+    <h2 id="budget-h">予算（入れなくてもかまいません）</h2>
+    <label class="field" style="max-width:240px"><span>用意できる金額</span>
+      <span class="yen"><input id="budget" type="number" inputmode="numeric" min="0" step="1000" placeholder="例：30000" aria-label="予算（円）">円</span>
+    </label>
+  </section>
+
+  <section class="card" aria-labelledby="res-h">
+    <h2 id="res-h">結果</h2>
+    <div aria-live="polite">
+      <p class="msg" id="msg"></p>
+      <div id="result">
+        <div class="summary">
+          <div><span class="k">合計金額</span><span class="v" id="total"></span></div>
+          <div><span class="k">ポチ袋の枚数</span><span class="v" id="bags"></span></div>
+        </div>
+        <p class="msg" id="budget-msg"></p>
+        <h3>学年ごとの内訳</h3>
+        <table aria-label="学年ごとの内訳">
+          <thead><tr><th>区分</th><th class="n">1人</th><th class="n">人数</th><th class="n">小計</th></tr></thead>
+          <tbody id="breakdown"></tbody>
+        </table>
+        <h3>用意するお札・硬貨</h3>
+        <table aria-label="用意するお札・硬貨">
+          <thead><tr><th>種類</th><th class="n">枚数</th></tr></thead>
+          <tbody id="money"></tbody>
+        </table>
+        <h3>袋ごとの中身</h3>
+        <ul class="bags" id="bag-list"></ul>
+        <div class="row-btns">
+          <button type="button" class="primary" id="copy">リストをコピー</button>
+          <span class="note" id="copied" style="margin:0;align-self:center"></span>
+        </div>
+        <div class="aff" id="aff" hidden>
+          <p class="aff-h"><span class="pr">PR</span><span id="aff-title"></span></p>
+          <p class="aff-note" id="aff-note"></p>
+          <div class="aff-btns" id="aff-btns"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card related" aria-labelledby="related-h">
+    <h2 id="related-h">あわせてどうぞ</h2>
+    <ul>
+      <li><a href="../gakunen-hayamihyo/">学年早見表</a> … 生年月日から今の学年がわかります。早生まれの子の学年を1つまちがえないために。</li>
+      <li><a href="../nenrei-hayamihyo/">年齢・干支・和暦 早見表</a> … 生年月日から満年齢と干支がわかります。年賀状を書くときにも。</li>
+      <li><a href="https://note.com/hitotemaworks/n/n7dc808a91ca7" target="_blank" rel="noopener">年賀状を書く前に｜相手の年齢・干支・和暦を間違えないための確かめ方</a>（note・無料）… 「もう小学生だっけ？」を早生まれで1年まちがえないための確かめ方をまとめました。</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="faq-h">
+    <h2 id="faq-h">使い方・よくある質問</h2>
+    <details open>
+      <summary>使い方</summary>
+      <p>①学年の区分ごとに、1人に渡す金額を入れます（100円単位）。②渡す子どもを「学年」と「人数」で1行ずつ入れます。兄弟や親戚の子をまとめて、学年ごとに人数を数えるのが早いです。③結果に、合計金額・ポチ袋の枚数・用意するお札と硬貨の枚数が出ます。予算を入れると、残りか足りない額も出ます。「リストをコピー」で、家族に送れる文になります。</p>
+    </details>
+    <details>
+      <summary>お札・硬貨の枚数はどう数えていますか？</summary>
+      <p>1つの袋に入れる金額を、大きい額面から順に分けています（一万円札→五千円札→千円札→500円玉→100円玉）。たとえば3,000円の袋は千円札3枚、5,000円の袋は五千円札1枚です。すべての袋の枚数を足したものが「用意するお札・硬貨」です。五千円札を千円札5枚にしたいときなどは、表の枚数をもとに読み替えてください。</p>
+    </details>
+    <details>
+      <summary>お年玉の相場はいくらですか？</summary>
+      <p>このページでは相場の金額を示していません。地域や家庭、親戚どうしの付き合い方で大きく違うためです。兄弟や親戚で金額をそろえたいときは、学年ごとの金額を先に話し合って決めておくと、当日に迷いません。決めた金額をこのページに入れて、合計と枚数を確かめてください。</p>
+    </details>
+    <details>
+      <summary>学年はいつの時点で数えればいいですか？</summary>
+      <p>お年玉を渡す1月の学年です。学年は4月2日から翌年4月1日までに生まれた子が同じ学年になります。1月〜4月1日生まれ（早生まれ）の子は、同じ年の4月2日以降に生まれた子より1学年上なので注意してください。くわしくは <a href="../gakunen-hayamihyo/">学年早見表</a> で確かめられます。</p>
+    </details>
+    <details>
+      <summary>入力した内容は保存されますか？</summary>
+      <p>保存も送信もしません。計算はお使いのブラウザの中だけで行います。ページを閉じると入力は消えるので、残したいときは「リストをコピー」してメモに貼ってください。子どもの名前は入れない作りにしています。</p>
+    </details>
+  </section>
+
+  <footer><a href="../">ひとてまワークス</a> ・ 登録不要・無料</footer>
+</main>
+
+<script>
+(() => {
+  // 学年の区分：[キー, 区分名, 入力例の金額]（入力例は相場ではない）
+  const BANDS = [
+    ["mi", "未就学", 1000],
+    ["s1", "小学1〜3年生", 2000],
+    ["s2", "小学4〜6年生", 3000],
+    ["c", "中学生", 5000],
+    ["k", "高校生", 5000],
+    ["d", "大学生・専門学校生など", 10000],
+  ];
+  // 学年の選択肢：[値, 表示, 区分キー]
+  const GRADES = [
+    ["mi", "未就学（0〜6歳）", "mi"],
+    ["s1", "小学1年生", "s1"], ["s2", "小学2年生", "s1"], ["s3", "小学3年生", "s1"],
+    ["s4", "小学4年生", "s2"], ["s5", "小学5年生", "s2"], ["s6", "小学6年生", "s2"],
+    ["c1", "中学1年生", "c"], ["c2", "中学2年生", "c"], ["c3", "中学3年生", "c"],
+    ["k1", "高校1年生", "k"], ["k2", "高校2年生", "k"], ["k3", "高校3年生", "k"],
+    ["d", "大学生・専門学校生など", "d"],
+  ];
+  const DENOMS = [
+    [10000, "一万円札"], [5000, "五千円札"], [1000, "千円札"], [500, "500円玉"], [100, "100円玉"],
+  ];
+  const MAX_ROWS = 20, MAX_PEOPLE = 30, MAX_YEN = 100000;
+  const $ = (id) => document.getElementById(id);
+  const yen = (n) => `${n.toLocaleString("ja-JP")}円`;
+  const bandOf = (g) => GRADES.find((x) => x[0] === g)?.[2];
+  const bandName = (b) => BANDS.find((x) => x[0] === b)[1];
+
+  // 1袋の中身（大きい額面から順に）
+  function split(amount) {
+    const out = [];
+    let r = amount;
+    for (const [v, name] of DENOMS) {
+      const n = Math.floor(r / v);
+      if (n > 0) { out.push([v, name, n]); r -= n * v; }
+    }
+    return out;
+  }
+
+  // 金額の入力欄
+  for (const [key, name, ex] of BANDS) {
+    const lab = document.createElement("label");
+    lab.className = "field";
+    lab.innerHTML = `<span>${name}</span><span class="yen"><input type="number" inputmode="numeric" min="0" step="100" id="p-${key}" aria-label="${name}の1人あたりの金額（円）">円</span>`;
+    $("prices").appendChild(lab);
+    lab.querySelector("input").value = ex;
+  }
+
+  function addRow(grade = "s1", count = 1) {
+    if ($("kids").children.length >= MAX_ROWS) return;
+    const row = document.createElement("div");
+    row.className = "kid";
+    const sel = document.createElement("select");
+    sel.className = "g";
+    sel.setAttribute("aria-label", "学年");
+    for (const [v, label] of GRADES) {
+      const o = document.createElement("option");
+      o.value = v; o.textContent = label;
+      sel.appendChild(o);
+    }
+    sel.value = grade;
+    const num = document.createElement("select");
+    num.className = "c";
+    num.setAttribute("aria-label", "人数");
+    for (let i = 1; i <= MAX_PEOPLE; i++) {
+      const o = document.createElement("option");
+      o.value = i; o.textContent = `${i}人`;
+      num.appendChild(o);
+    }
+    num.value = count;
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "del";
+    del.textContent = "×";
+    del.setAttribute("aria-label", "この行を消す");
+    del.addEventListener("click", () => { row.remove(); render(); });
+    const amt = document.createElement("p");
+    amt.className = "amt";
+    row.append(sel, num, del, amt);
+    $("kids").appendChild(row);
+    $("add").disabled = $("kids").children.length >= MAX_ROWS;
+  }
+
+  let lastText = "";
+  function render() {
+    $("add").disabled = $("kids").children.length >= MAX_ROWS;
+    $("copied").textContent = "";
+    const fail = (t) => {
+      $("msg").textContent = t;
+      $("msg").className = "msg err";
+      $("result").hidden = true;
+      $("aff").hidden = true;
+      lastText = "";
+    };
+    // 金額
+    const price = {};
+    for (const [key, name] of BANDS) {
+      const raw = $(`p-${key}`).value.trim();
+      const v = raw === "" ? 0 : Number(raw);
+      if (!Number.isInteger(v) || v < 0) return fail(`${name}の金額は0以上の整数で入れてください。`);
+      if (v % 100 !== 0) return fail(`${name}の金額は100円単位で入れてください（いま ${raw}円）。`);
+      if (v > MAX_YEN) return fail(`${name}の金額は${yen(MAX_YEN)}までで入れてください。`);
+      price[key] = v;
+    }
+    // 子ども（同じ区分はまとめる）
+    const rows = [...$("kids").children];
+    const count = {};
+    const gradeCount = {};
+    for (const row of rows) {
+      const g = row.querySelector(".g").value;
+      const c = parseInt(row.querySelector(".c").value, 10);
+      const b = bandOf(g);
+      if (!b || !Number.isFinite(c)) continue;
+      count[b] = (count[b] || 0) + c;
+      gradeCount[g] = (gradeCount[g] || 0) + c;
+      row.querySelector(".amt").textContent = price[b] > 0
+        ? `${bandName(b)}：1人 ${yen(price[b])} × ${c}人 = ${yen(price[b] * c)}`
+        : `${bandName(b)}：0円（渡さない）`;
+    }
+    if (!rows.length) return fail("渡す子どもを「＋ 行を足す」で入れてください。");
+
+    let total = 0, bags = 0;
+    const lines = [];
+    const money = new Map();
+    const bagLines = [];
+    for (const [key, name] of BANDS) {
+      const n = count[key] || 0;
+      if (!n) continue;
+      const sub = price[key] * n;
+      lines.push([name, price[key], n, sub]);
+      if (price[key] <= 0) continue;
+      total += sub;
+      bags += n;
+      const parts = split(price[key]);
+      for (const [v, dn, k] of parts) money.set(v, (money.get(v) || 0) + k * n);
+      bagLines.push(`${name} ${yen(price[key])}（${parts.map(([, dn, k]) => `${dn}${k}枚`).join("・")}）× ${n}袋`);
+    }
+    if (total === 0) return fail("渡す金額がすべて0円です。学年ごとの金額を入れてください。");
+
+    $("result").hidden = false;
+    $("msg").className = "msg";
+    $("msg").textContent = `${bags}人分のお年玉の準備です。`;
+    $("total").textContent = yen(total);
+    $("bags").textContent = `${bags}枚`;
+
+    const tb = $("breakdown");
+    tb.innerHTML = "";
+    for (const [name, p, n, sub] of lines) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${name}</td><td class="n">${p > 0 ? yen(p) : "渡さない"}</td><td class="n">${n}人</td><td class="n">${yen(sub)}</td>`;
+      tb.appendChild(tr);
+    }
+    const mb = $("money");
+    mb.innerHTML = "";
+    for (const [v, dn] of DENOMS) {
+      if (!money.get(v)) continue;
+      const tr = document.createElement("tr");
+      tr.dataset.v = v;
+      tr.innerHTML = `<td>${dn}</td><td class="n">${money.get(v)}枚</td>`;
+      mb.appendChild(tr);
+    }
+    $("bag-list").replaceChildren(...bagLines.map((t) => {
+      const li = document.createElement("li");
+      li.textContent = t;
+      return li;
+    }));
+
+    // 予算
+    const braw = $("budget").value.trim();
+    const bm = $("budget-msg");
+    let budgetLine = "";
+    if (braw === "") {
+      bm.textContent = "";
+    } else {
+      const b = Number(braw);
+      if (!Number.isFinite(b) || b < 0) {
+        bm.className = "msg over";
+        bm.textContent = "予算は0以上の数で入れてください。";
+      } else if (b >= total) {
+        bm.className = "msg ok";
+        bm.textContent = `予算 ${yen(b)} に収まります（残り ${yen(b - total)}）。`;
+        budgetLine = `予算 ${yen(b)}（残り ${yen(b - total)}）`;
+      } else {
+        bm.className = "msg over";
+        bm.textContent = `予算 ${yen(b)} より ${yen(total - b)} 足りません。`;
+        budgetLine = `予算 ${yen(b)}（${yen(total - b)} 不足）`;
+      }
+    }
+
+    const moneyText = DENOMS.filter(([v]) => money.get(v)).map(([v, dn]) => `${dn} ${money.get(v)}枚`).join("、");
+    lastText = [
+      "お年玉の準備リスト（ひとてまワークス）",
+      `合計 ${yen(total)}／ポチ袋 ${bags}枚`,
+      ...bagLines.map((t) => `・${t}`),
+      `用意するお札・硬貨：${moneyText}`,
+      ...(budgetLine ? [budgetLine] : []),
+    ].join("\n");
+    renderAff(bags, money.has(500) || money.has(100));
+  }
+
+  // 楽天アフィリエイト（検索結果行き）
+  const RAKUTEN_AFF_ID = "59e17ee6.acecc8a1.59e17ee7.58d95c3a";
+  const rakuten = (kw) =>
+    `https://hb.afl.rakuten.co.jp/ichiba/${RAKUTEN_AFF_ID}/?pc=` +
+    encodeURIComponent(`https://search.rakuten.co.jp/search/mall/${encodeURIComponent(kw)}/`) + "&link_type=text";
+  // 2026-12-14 アフィリエイト担当の案：結果（お札・硬貨と袋の中身）のすぐ下。ポチ袋の枚数を見出しに入れる。
+  // 出すのは12/1〜1/3だけ（お年玉の時期の外では結果と合わないので隠す）。
+  // 語はすべてこの AFF_KW に書く（deploy.py --aff がここから行き先を確かめる）
+  const AFF_KW = {
+    base: ["お年玉 ポチ袋"],
+    many: ["ポチ袋 まとめ買い"], // ポチ袋が6枚以上のとき
+    eto: ["ポチ袋 干支"],        // 6枚未満のとき
+  };
+  const inSeason = (d) => (d.getMonth() === 11) || (d.getMonth() === 0 && d.getDate() <= 3);
+  window.__affInSeason = inSeason; // 動作テスト用
+  function renderAff(bags, hasCoin) {
+    if (!inSeason(new Date())) { $("aff").hidden = true; return; }
+    $("aff").hidden = false;
+    $("aff-title").textContent = `ポチ袋を${bags}枚用意するなら`;
+    $("aff-note").textContent = hasCoin
+      ? "硬貨を入れる場合は、厚みが出ても閉じやすい袋かを商品説明で確かめると安心です。"
+      : "書き損じに備えて数枚多めにすると安心です。お札を折って入れるか、折らずに入る大きさにするかは商品説明で確かめてください。";
+    const kws = [...AFF_KW.base, ...(bags >= 6 ? AFF_KW.many : AFF_KW.eto)];
+    $("aff-btns").replaceChildren(...kws.map((kw) => {
+      const el = document.createElement("a");
+      el.href = rakuten(kw);
+      el.target = "_blank";
+      el.rel = "nofollow sponsored noopener";
+      el.textContent = `楽天市場で「${kw}」を見る`;
+      el.setAttribute("aria-label", `楽天市場で「${kw}」を検索（広告・新しいタブ）`);
+      return el;
+    }));
+  }
+
+  $("copy").addEventListener("click", async () => {
+    if (!lastText) return;
+    try {
+      await navigator.clipboard.writeText(lastText);
+      $("copied").textContent = "コピーしました";
+    } catch (e) {
+      $("copied").textContent = "コピーできませんでした。結果を選んでコピーしてください。";
+    }
+  });
+  $("add").addEventListener("click", () => { addRow("s1", 1); render(); });
+  document.querySelector("main").addEventListener("input", (e) => { if (e.target.matches("input")) render(); });
+  document.querySelector("main").addEventListener("change", (e) => { if (e.target.matches("select, input")) render(); });
+
+  // 入力例：小学2年生1人・小学5年生2人・中学1年生1人
+  addRow("s2", 1);
+  addRow("s5", 2);
+  addRow("c1", 1);
+  render();
+})();
+</script>
+</body>
+</html>

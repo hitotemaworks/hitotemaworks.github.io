@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>大掃除チェックリスト｜場所別にやることと順番がわかる【無料・保存できる】</title>
-<meta name="description" content="キッチン・浴室・トイレなど8か所の大掃除リスト。チェックするだけで進み具合がわかり、場所ごとの掃除のコツも見られます。ブラウザに保存されるので何日かに分けて使えます。印刷もOK。登録不要・無料。">
+<title>大掃除の場所別リストと順番｜どこから始める？大掃除チェックリスト45項目【無料】</title>
+<meta name="description" content="大掃除の場所を8か所・45項目に分けたリスト。家の中は奥の部屋から玄関へ、部屋の中は上から下へ。チェックはブラウザに残るので、週末4回に分けても続きから進められます。印刷もできます。登録なし・無料。">
 <link rel="canonical" href="https://hitotemaworks.github.io/oosouji-checklist/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ひとてまワークス">
-<meta property="og:title" content="大掃除チェックリスト｜場所別にやることと順番がわかる">
-<meta property="og:description" content="キッチン・浴室・トイレなど8か所のやることにチェックするだけで進み具合がわかる。場所ごとの掃除のコツつき。登録不要・無料。">
+<meta property="og:title" content="大掃除、どこから手をつける？｜場所別の大掃除チェックリスト">
+<meta property="og:description" content="最初は拭く所より、物を減らす仕分けから。キッチン・浴室・窓・玄関など8か所45項目にチェックするだけ。残りだけ表示して、週末4回で回せます。">
 <meta property="og:url" content="https://hitotemaworks.github.io/oosouji-checklist/">
 <meta property="og:image" content="https://hitotemaworks.github.io/og-image.png">
 <meta name="twitter:card" content="summary">
@@ -78,8 +78,11 @@
   details.tips li { color: var(--text); font-size: .93rem; margin-bottom: 6px; }
   .sns { margin: 6px 0 0; font-size: .9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; }
   .sns a { color: var(--accent); }
-  .shop { margin: 8px 0 0; font-size: .9rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-  .shop a { color: var(--accent); }
+  .aff { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .aff-h { margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .aff-note { margin: 6px 0 10px; color: var(--muted); font-size: .88rem; }
+  .aff-btns { display: flex; flex-direction: column; gap: 8px; }
+  .aff-btns a { display: block; padding: 9px 12px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); text-decoration: none; font-size: .92rem; background: var(--card); }
   .pr {
     font-size: .7rem; font-weight: 700; border: 1px solid var(--muted); color: var(--muted);
     border-radius: 4px; padding: 0 4px; line-height: 1.5;
@@ -105,7 +108,7 @@
   @media print {
     :root { --bg: #fff; --card: #fff; --text: #000; --muted: #333; --line: #bbb; }
     body { background: #fff; }
-    .toolbar, .add, .del, .faq, .related, .plan, footer, .lead, .disclosure, .note, details.tips { display: none !important; }
+    .toolbar, .add, .del, .faq, .related, .plan, footer, .lead, .disclosure, .note, details.tips, .aff { display: none !important; }
     .total { position: static; }
     .card { break-inside: avoid; border-color: #bbb; }
     .hide-done ul.items li.done { display: flex; }
@@ -155,10 +158,18 @@
   </section>
 
   <section class="card faq" aria-labelledby="faq-h">
-    <h2 id="faq-h">使い方・コツ</h2>
+    <h2 id="faq-h">よくある質問（使い方・コツ）</h2>
     <details open>
       <summary>使い方</summary>
-      <p>終わった項目にチェックを入れます。場所ごとと全体の進み具合が自動で変わります。自分の家に合わせて、各場所の下の欄から項目を追加でき、いらない項目は×で消せます。各場所の「コツ」を開くと、掃除のコツと、X・TikTok・YouTube でその場所のコツを探すリンクが出ます。SNSで見つけた方法を試すときは、洗剤や家電の注意書きも確認してください。</p>
+      <p>終わった項目にチェックを入れます。場所ごとと全体の進み具合が自動で変わります。自分の家に合わせて、各場所の下の欄から項目を追加でき、いらない項目は×で消せます。各場所の「コツ」を開くと、掃除のコツと、X・TikTok・YouTube でその場所のコツを探すリンクが出ます。各場所の下には、その場所で使う道具を楽天市場で探せる枠（広告）があり、その場所が全部済むと消えます。SNSで見つけた方法を試すときは、洗剤や家電の注意書きも確認してください。</p>
+    </details>
+    <details class="faq-start">
+      <summary>大掃除はどこから始める？</summary>
+      <p>最初の1か所は、クローゼットなど物の多い所の仕分けです。物が減ると、あとで拭く所も動かす物も減ります。天気のよい日なら、寝具の洗濯を先に回しておくと、ほかを掃除している間に乾きます。</p>
+    </details>
+    <details class="faq-left">
+      <summary>年内に終わらなかったら？</summary>
+      <p>チェックはこのブラウザに残るので、年が明けてもそのまま続きから進められます。「チェック済みを隠す」をオンにすると、残っている所だけが出ます。今回は見送ると決めた項目は×で消すと、残りの数がはっきりします。ブラウザの履歴やサイトデータを消すとチェックも消えるので、そこだけ気をつけてください。</p>
     </details>
     <details>
       <summary>効率のよい順番は？</summary>
@@ -231,15 +242,27 @@
     `https://hb.afl.rakuten.co.jp/ichiba/${RAKUTEN_AFF_ID}/?pc=` +
     encodeURIComponent(`https://search.rakuten.co.jp/search/mall/${encodeURIComponent(kw)}/`) +
     "&link_type=text";
-  const SHOP = {
+  // 場所ごとの検索語（deploy.py --aff はこの塊の配列から語を拾う）
+  const AFF_KW = {
     kitchen: ["換気扇 つけ置き 洗剤", "換気扇 フィルター", "ゴム手袋"],
     bath: ["カビ取り 浴室", "水垢 クエン酸 スプレー", "バスブラシ"],
     toilet: ["トイレ 尿石 洗剤", "トイレブラシ"],
     washroom: ["排水口 洗浄剤", "洗濯槽クリーナー"],
-    living: ["エアコン フィルター ブラシ", "ハンディモップ"],
+    living: ["エアコン フィルター ブラシ", "ハンディモップ 伸縮"],
     bedroom: ["布団 圧縮袋", "衣類 収納ケース"],
     window: ["窓 掃除 ワイパー", "サッシ ブラシ"],
     entrance: ["靴箱 消臭", "ほうき ちりとり 玄関"],
+  };
+  // 選ぶ前のひとこと（買う前に確かめること・安全のこと）
+  const AFF_NOTE = {
+    kitchen: "つけ置き洗剤は、換気扇の素材（アルミなど）に使えるかを表示で確かめてから選びます。",
+    bath: "塩素系のカビ取り剤と酸性の洗剤（クエン酸など）は混ぜると危険です。別の日に使うか、よく流してから使います。",
+    toilet: "尿石は酸性の洗剤で落とすのが一般的です。塩素系の洗剤と同時に使わないでください。",
+    washroom: "洗濯槽クリーナーは塩素系と酸素系があります。洗濯機の取扱説明書で使える種類を確かめてから選びます。",
+    living: "柄の伸びるモップがあると、照明やエアコンの上のほこりに脚立なしで届きやすくなります。",
+    bedroom: "圧縮袋が使えない布団もあります。布団の表示や説明を確かめてから使います。",
+    window: "柄の長いワイパーがあると、外側の窓や高い所に身を乗り出さずに届きます。",
+    entrance: "靴箱は中身を出して乾かしてから消臭剤を置くと、においがこもりにくくなります。",
   };
   const SNS = [
     { name: "X", url: (q) => `https://x.com/search?q=${encodeURIComponent(q)}` },
@@ -270,6 +293,37 @@
       .filter((it) => !state.removed[it.id]);
     const extra = (state.custom[area.id] || []).map((c) => ({ ...c, custom: true }));
     return base.concat(extra);
+  }
+
+  function affOf(area, complete) {
+    const kws = AFF_KW[area.id];
+    if (complete || !kws || !kws.length) return null;
+    const box = document.createElement("div");
+    box.className = "aff";
+    const h = document.createElement("p");
+    h.className = "aff-h";
+    const pr = document.createElement("span");
+    pr.className = "pr";
+    pr.textContent = "PR";
+    const t = document.createElement("span");
+    t.textContent = `${area.name}に取りかかる前に`;
+    h.append(pr, t);
+    const note = document.createElement("p");
+    note.className = "aff-note";
+    note.textContent = AFF_NOTE[area.id] || "";
+    const btns = document.createElement("div");
+    btns.className = "aff-btns";
+    kws.forEach((kw) => {
+      const a = document.createElement("a");
+      a.href = rakuten(kw);
+      a.target = "_blank";
+      a.rel = "nofollow sponsored noopener";
+      a.textContent = `楽天市場で「${kw}」を見る`;
+      a.setAttribute("aria-label", `楽天市場で「${kw}」を検索（広告・新しいタブ）`);
+      btns.appendChild(a);
+    });
+    box.append(h, note, btns);
+    return box;
   }
 
   function pct(done, all) { return all ? Math.round((done / all) * 100) : 0; }
@@ -383,24 +437,14 @@
         a.setAttribute("aria-label", `${s.name}で「${area.q}」を検索（新しいタブ）`);
         sns.append(a);
       });
-      const shop = document.createElement("p");
-      shop.className = "shop";
-      const pr = document.createElement("span");
-      pr.className = "pr";
-      pr.textContent = "PR";
-      shop.append(pr, "使える道具を楽天市場で探す：");
-      (SHOP[area.id] || []).forEach((kw) => {
-        const a = document.createElement("a");
-        a.href = rakuten(kw);
-        a.target = "_blank";
-        a.rel = "nofollow sponsored noopener";
-        a.textContent = kw;
-        a.setAttribute("aria-label", `楽天市場で「${kw}」を検索（広告・新しいタブ）`);
-        shop.append(a);
-      });
-      tips.append(sm, tul, sns, shop);
+      tips.append(sm, tul, sns);
 
-      sec.append(head, bar, ul, form, tips);
+      // 楽天の枠：チェック項目のすぐ下（コツの折りたたみの外）。その場所が全部済んだら出さない
+      const aff = affOf(area, items.length > 0 && done === items.length);
+
+      sec.append(head, bar, ul, form);
+      if (aff) sec.append(aff);
+      sec.append(tips);
       wrap.appendChild(sec);
       if (focusArea === area.id) input.focus();
     });

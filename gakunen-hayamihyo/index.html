@@ -61,8 +61,11 @@
   tr.cur td { background: var(--hl); font-weight: 700; }
   tr.sep td { border-top: 2px solid var(--line); }
   .note { color: var(--muted); font-size: .85rem; margin: 10px 0 0; }
-  .shop { margin: 0; font-size: .9rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-  .shop a { color: var(--accent); }
+  .aff { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .aff-h { margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .aff-note { margin: 6px 0 10px; color: var(--muted); font-size: .88rem; }
+  .aff-btns { display: flex; flex-direction: column; gap: 8px; }
+  .aff-btns a { display: block; padding: 9px 12px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); text-decoration: none; font-size: .92rem; background: var(--card); }
   .pr { font-size: .7rem; font-weight: 700; border: 1px solid var(--muted); color: var(--muted); border-radius: 4px; padding: 0 4px; line-height: 1.5; }
   details { border-top: 1px solid var(--line); padding: 10px 0; }
   details:first-of-type { border-top: 0; }
@@ -106,6 +109,11 @@
         <div><span class="k">年度中の年齢</span><span class="v" id="age"></span></div>
       </div>
       <p class="note" id="range"></p>
+      <div class="aff" id="aff" hidden>
+        <p class="aff-h"><span class="pr">PR</span><span id="aff-title"></span></p>
+        <p class="aff-note" id="aff-note"></p>
+        <div class="aff-btns" id="aff-btns"></div>
+      </div>
     </div>
   </section>
 
@@ -124,11 +132,8 @@
       <li><a href="../nenrei-hayamihyo/">年齢・干支・和暦 早見表</a> … 生年月日から満年齢・干支・和暦と、入学・卒業の年月（履歴書の学歴欄）がわかります。</li>
       <li><a href="https://note.com/hitotemaworks/n/n7dc808a91ca7" target="_blank" rel="noopener">年賀状を書く前に｜相手の年齢・干支・和暦を間違えないための確かめ方</a>（note・無料）… 「もう小学生だっけ？」を早生まれで1年まちがえないための確かめ方をまとめました。</li>
       <li><a href="https://note.com/hitotemaworks/n/n575b7b2b3bcb" target="_blank" rel="noopener">履歴書の学歴欄、入学・卒業の年を和暦で間違えないための確かめ方</a>（note・無料）… 入学・卒業の年を出す足し算と、早生まれ・4月1日生まれ・元号の変わり目のつまずきをまとめました。</li>
+      <li><a href="../otoshidama-junbi/">お年玉計算ツール</a> … 学年ごとの金額と人数から、お年玉の合計・ポチ袋とお札の枚数がわかります。</li>
     </ul>
-  </section>
-
-  <section class="card" aria-label="関連する商品">
-    <p class="shop" id="shop"><span class="pr">PR</span>楽天市場で探す：</p>
   </section>
 
   <section class="card" aria-labelledby="faq-h">
@@ -247,6 +252,7 @@
       $("msg").className = "msg err";
       $("summary").hidden = true;
       $("range").textContent = "";
+      $("aff").hidden = true;
       for (const tr of $("tbl").children) tr.classList.remove("cur");
     };
     if (![fy, y, m, d].every(Number.isFinite)) return err("年度と生年月日を選んでください。");
@@ -262,6 +268,7 @@
     $("age").textContent = ageText(k);
     $("range").textContent = `同じ学年：${c}年4月2日〜${c + 1}年4月1日生まれ ／ 小学校入学：${c + 7}年4月 ／ 中学校入学：${c + 13}年4月 ／ 高校入学：${c + 16}年4月`;
     for (const tr of $("tbl").children) tr.classList.toggle("cur", Number(tr.dataset.k) === k);
+    renderAff(k, fy);
   }
 
   // 楽天アフィリエイト（検索結果行き）
@@ -269,14 +276,42 @@
   const rakuten = (kw) =>
     `https://hb.afl.rakuten.co.jp/ichiba/${RAKUTEN_AFF_ID}/?pc=` +
     encodeURIComponent(`https://search.rakuten.co.jp/search/mall/${encodeURIComponent(kw)}/`) + "&link_type=text";
-  for (const kw of ["入学準備 グッズ", "お名前シール", "学習机"]) {
-    const a = document.createElement("a");
-    a.href = rakuten(kw);
-    a.target = "_blank";
-    a.rel = "nofollow sponsored noopener";
-    a.textContent = kw;
-    a.setAttribute("aria-label", `楽天市場で「${kw}」を検索（広告・新しいタブ）`);
-    $("shop").append(a);
+  // 2026-12-11 アフィリエイト担当の案：学年の結果のすぐ下。次の春に入学を迎える学年（年長・小6・中3・高3）は
+  // その入学準備の語、年少〜小5は名前付けと学習机。中1・中2・高1・高2・大学生・大人には出さない。
+  // 語はすべてこの AFF_KW に書く（deploy.py --aff がここから行き先を確かめる）。
+  const AFF_KW = {
+    syou: ["お名前シール 入学準備", "算数セット おなまえシール", "防犯ブザー 小学生"],
+    chuu: ["中学 入学準備 文房具", "電子辞書 中学生"],
+    kou: ["電子辞書 高校生"],
+    dai: ["ノートパソコン 大学生", "一人暮らし 家電セット"],
+    other: ["お名前シール", "学習机"],
+  };
+  const SHITEI = "電子辞書やパソコンは、学校が機種を指定・推奨していることがあります。購入前に入学先の案内を確かめてください。";
+  function affOf(k, fy) {
+    const nx = fy + 1;
+    if (k === 0) return ["syou", `${nx}年4月の小学校入学の準備に`, "小学校の持ち物は学校から指定があることが多いです。名前付けは入学説明会の案内を見てから始めると無駄がありません。"];
+    if (k === 6) return ["chuu", `${nx}年4月の中学校入学の準備に`, SHITEI];
+    if (k === 9) return ["kou", `${nx}年4月の高校入学の準備に`, SHITEI];
+    if (k === 12) return ["dai", `${nx}年4月からの大学・新生活の準備に`, SHITEI];
+    if (k >= -2 && k <= 5) return ["other", "持ち物の名前付けや学習机に", "持ち物の名前付けは、園や学校の案内を見てから始めると無駄がありません。"];
+    return null;
+  }
+  function renderAff(k, fy) {
+    const a = affOf(k, fy);
+    if (!a) { $("aff").hidden = true; return; }
+    const [key, title, note] = a;
+    $("aff").hidden = false;
+    $("aff-title").textContent = title;
+    $("aff-note").textContent = note;
+    $("aff-btns").replaceChildren(...AFF_KW[key].map((kw) => {
+      const el = document.createElement("a");
+      el.href = rakuten(kw);
+      el.target = "_blank";
+      el.rel = "nofollow sponsored noopener";
+      el.textContent = `楽天市場で「${kw}」を見る`;
+      el.setAttribute("aria-label", `楽天市場で「${kw}」を検索（広告・新しいタブ）`);
+      return el;
+    }));
   }
 
   fill($("fy"), [CUR_FY - 1, CUR_FY, CUR_FY + 1, CUR_FY + 2], (v) => `${v}年度（${eraOf(v, 4, 1)}度）${v === CUR_FY ? "・今年度" : ""}`);
