@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>年忌（法事）早見表｜三回忌は何年後？亡くなった日から一周忌〜五十回忌の日付がわかる【四十九日も計算】</title>
+<meta name="description" content="亡くなった日を選ぶと、一周忌・三回忌・七回忌から五十回忌までの日付と曜日、直前の土日がわかります。初七日・四十九日・百か日も計算。2027年（令和9年）が何回忌にあたるかを没年から引ける早見表つき。無料。">
+<link rel="canonical" href="https://hitotemaworks.github.io/nenki-hayamihyo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ひとてまワークス">
+<meta property="og:title" content="年忌（法事）早見表｜三回忌は何年後？亡くなった日から日付がわかる">
+<meta property="og:description" content="亡くなった日を選ぶと、一周忌から五十回忌までの日付と曜日、四十九日、直前の土日がわかる。年ごとに、どの没年が何回忌かを引ける早見表つき。">
+<meta property="og:url" content="https://hitotemaworks.github.io/nenki-hayamihyo/">
+<meta property="og:image" content="https://hitotemaworks.github.io/og-image.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6677;
+    --line: #dde1e8; --accent: #2f6fde; --accent-text: #ffffff;
+    --good: #1c7c4a; --hl: #eaf1fd; --input: #ffffff; --warn: #b4441c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --card: #1d2128; --text: #e7eaf0; --muted: #a0a8b6;
+      --line: #333944; --accent: #6b9bf0; --accent-text: #0e1420;
+      --good: #5fc48d; --hl: #243149; --input: #262b33; --warn: #f08a62;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); line-height: 1.6;
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 8px 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 8px; }
+  .disclosure { color: var(--muted); font-size: .8rem; margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  h3 { font-size: .95rem; margin: 18px 0 6px; }
+  .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  label.field { min-width: 0; }
+  label.field span { display: block; font-size: .9rem; color: var(--muted); margin-bottom: 4px; }
+  select, input[type="date"] {
+    font: inherit; color: var(--text); background: var(--input); width: 100%; min-width: 0;
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 6px;
+  }
+  select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 4px 0 10px; }
+  .summary[hidden] { display: none; }
+  .summary div { background: var(--hl); border-radius: 10px; padding: 10px 6px; text-align: center; }
+  .summary .k { display: block; font-size: .8rem; color: var(--muted); }
+  .summary .v { display: block; font-size: 1.1rem; font-weight: 700; }
+  .msg { margin: 0 0 10px; }
+  .msg.err { color: var(--warn); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: .8rem; color: var(--muted); font-weight: 600; }
+  td small { color: var(--muted); }
+  tr.cur td { background: var(--hl); font-weight: 700; }
+  tr.past td { color: var(--muted); }
+  .note { color: var(--muted); font-size: .85rem; margin: 10px 0 0; }
+  .note.next { color: var(--text); font-weight: 600; font-size: .95rem; }
+  .aff { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .aff-h { margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .aff-note { margin: 6px 0 10px; color: var(--muted); font-size: .88rem; }
+  .aff-btns { display: flex; flex-direction: column; gap: 8px; }
+  .aff-btns a { display: block; padding: 9px 12px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); text-decoration: none; font-size: .92rem; background: var(--card); }
+  .pr { font-size: .7rem; font-weight: 700; border: 1px solid var(--muted); color: var(--muted); border-radius: 4px; padding: 0 4px; line-height: 1.5; }
+  details { border-top: 1px solid var(--line); padding: 10px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 0; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 24px; }
+  footer a { color: inherit; }
+  .related h2 { margin: 0 0 8px; }
+  .related ul { margin: 0; padding-left: 1.2em; }
+  .related li { margin-bottom: 6px; color: var(--muted); font-size: .93rem; }
+  .related a { color: var(--accent); font-weight: 600; }
+  @media (max-width: 420px) {
+    .summary .v { font-size: 1rem; }
+    th, td { padding: 6px 4px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>年忌（法事）早見表</h1>
+  <p class="lead">亡くなった日と調べる年を選ぶと、その年が何回忌にあたるかと、次の年忌の日付・曜日、直前の土日がわかります。初七日・四十九日・百か日と、一周忌から五十回忌までの一覧も出ます。三回忌は亡くなってから2年後、七回忌は6年後と、回忌の数より1年早く巡ってくるので、日取りを相談する前の確認にお使いください。</p>
+  <p class="disclosure">※このページには広告（楽天アフィリエイト）のリンクが含まれます。</p>
+
+  <section class="card" aria-labelledby="in-h">
+    <h2 id="in-h">亡くなった日と、調べる年</h2>
+    <div class="inputs">
+      <label class="field"><span>亡くなった日</span><input type="date" id="d" min="1900-01-01" aria-label="亡くなった日"></label>
+      <label class="field"><span>調べる年</span><select id="t" aria-label="調べる年"></select></label>
+    </div>
+    <p class="note">最初に入っている日付は、使い方の例です。確かめたい日付に変えてください。</p>
+  </section>
+
+  <section class="card" aria-labelledby="out-h" aria-live="polite">
+    <h2 id="out-h">結果</h2>
+    <p class="msg" id="msg"></p>
+    <div class="summary" id="summary">
+      <div><span class="k" id="judge-label"></span><span class="v" id="judge"></span></div>
+      <div><span class="k">命日の日付</span><span class="v" id="judge-date"></span></div>
+    </div>
+    <p class="note next" id="next"></p>
+    <div class="aff" id="aff" hidden>
+      <p class="aff-h"><span class="pr">PR</span><span id="aff-title"></span></p>
+      <p class="aff-note" id="aff-note"></p>
+      <div class="aff-btns" id="aff-btns"></div>
+    </div>
+    <div id="lists">
+      <h3>年忌の一覧</h3>
+      <table aria-label="年忌の一覧">
+        <thead><tr><th>年忌</th><th>命日の日付</th><th>命日までの土日</th></tr></thead>
+        <tbody id="mine"></tbody>
+      </table>
+      <p class="note">命日が平日の年は、その直前の土曜・日曜を並べています。祝日は考えに入れていません。</p>
+      <h3>初七日・四十九日・百か日</h3>
+      <table aria-label="初七日・四十九日・百か日">
+        <thead><tr><th>法要</th><th>日付</th><th>数え方</th></tr></thead>
+        <tbody id="kinichi"></tbody>
+      </table>
+      <p class="note">亡くなった日を1日目として数えています。地域やお寺によって数え方が違うことがあるので、日取りを決める前にお寺に確かめてください。</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="tbl-h">
+    <h2 id="tbl-h">年忌早見表 <small id="tbl-year" style="font-weight:normal;color:var(--muted)"></small></h2>
+    <table aria-label="年忌早見表">
+      <thead><tr><th>年忌</th><th>亡くなった年</th><th>数え方</th></tr></thead>
+      <tbody id="tbl"></tbody>
+    </table>
+    <p class="note">「調べる年」を変えると、早見表もその年のものに変わります。</p>
+  </section>
+
+  <section class="card related" aria-labelledby="related-h">
+    <h2 id="related-h">あわせてどうぞ</h2>
+    <ul>
+      <li><a href="../chouju-iwai/">長寿祝い早見表</a> … 還暦・古希・喜寿・米寿などのお祝いが何年かを、満年齢と数え年で確かめられます。</li>
+      <li><a href="../nenrei-hayamihyo/">年齢・干支・和暦 早見表</a> … 生年月日から満年齢・干支・和暦がわかります。</li>
+      <li><a href="../yakudoshi-hayamihyo/">厄年早見表・チェッカー</a> … 生まれ年と性別で、前厄・本厄・後厄の年が数え年でわかります。</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="faq-h">
+    <h2 id="faq-h">使い方・よくある質問</h2>
+    <details open>
+      <summary>使い方</summary>
+      <p>亡くなった日と調べる年を選ぶだけです。その年が何回忌にあたるかと、次の年忌の日付・曜日が出ます。「年忌の一覧」では一周忌から五十回忌まで、「年忌早見表」では調べる年に年忌を迎える没年をまとめて確かめられます。日付がわからないときは、早見表で亡くなった年だけを見てください。</p>
+    </details>
+    <details>
+      <summary>三回忌は何年後ですか？</summary>
+      <p>亡くなってから満2年の命日です。一周忌は満1年ですが、三回忌からは亡くなった年も含めて数えるため、「回忌の数字から1を引いた年数」になります。七回忌は満6年、十三回忌は満12年、三十三回忌は満32年です。一周忌の翌年が三回忌になるので、間は1年しかありません。</p>
+    </details>
+    <details>
+      <summary>四十九日はどう数えますか？</summary>
+      <p>このページでは、亡くなった日を1日目として49日目を出しています。たとえば3月10日に亡くなった場合は4月27日です。同じように、初七日は7日目、百か日は100日目です。地域やお寺によって数え方が違うことがあるので、確かめてから決めてください。</p>
+    </details>
+    <details>
+      <summary>命日に法事ができないときは、いつにすればいいですか？</summary>
+      <p>命日より後ろにずらさず、前に早めるのが一般的とされています。参列する人が集まりやすい土日を選ぶことが多いので、このページでは命日までの直前の土曜・日曜も出しています。お寺の都合もあるため、早めに相談しておくと決めやすくなります。</p>
+    </details>
+    <details>
+      <summary>年忌法要は何回忌まで行いますか？</summary>
+      <p>三十三回忌または五十回忌を区切り（弔い上げ）とすることが多いとされますが、宗派・地域・家庭によって考え方が違います。二十三回忌より後は、どの回忌を行うかにも違いがあります。このページの一覧は一般的な仏式の年忌を並べたもので、すべて行う決まりという意味ではありません。迷うときはお寺に確かめてください。</p>
+    </details>
+    <details>
+      <summary>2月29日が命日の場合はどうなりますか？</summary>
+      <p>このページでは、うるう年でない年は2月28日として出しています。3月1日とする考え方もあります。</p>
+    </details>
+    <details>
+      <summary>神式（神道）でも使えますか？</summary>
+      <p>この早見表は仏式の数え方です。神式では五十日祭や年祭を行い、日数や年数の数え方が違うことがあるので、神社に確かめてください。</p>
+    </details>
+    <details>
+      <summary>入力した内容は保存されますか？</summary>
+      <p>保存も送信もしません。計算はお使いのブラウザの中だけで行います。</p>
+    </details>
+  </section>
+
+  <footer><a href="../">ひとてまワークス</a> ・ 登録不要・無料</footer>
+</main>
+
+<script>
+(() => {
+  const ERAS = [ // [元号, 開始年, 月, 日]
+    ["令和", 2019, 5, 1], ["平成", 1989, 1, 8], ["昭和", 1926, 12, 25], ["大正", 1912, 7, 30], ["明治", 1868, 1, 1],
+  ];
+  const WD = ["日", "月", "火", "水", "木", "金", "土"];
+  // [名前, 亡くなってからの満年数]
+  const NENKI = [
+    ["一周忌", 1], ["三回忌", 2], ["七回忌", 6], ["十三回忌", 12], ["十七回忌", 16],
+    ["二十三回忌", 22], ["二十七回忌", 26], ["三十三回忌", 32], ["五十回忌", 49],
+  ];
+  const KINICHI = [["初七日", 7], ["四十九日", 49], ["百か日", 100]]; // 亡くなった日を1日目とする
+  const $ = (id) => document.getElementById(id);
+
+  const n0 = new Date();
+  const TODAY = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate());
+  const TY = TODAY.getFullYear();
+
+  const pad = (v) => String(v).padStart(2, "0");
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const md = (d) => `${d.getMonth() + 1}月${d.getDate()}日（${WD[d.getDay()]}）`;
+  const addDays = (d, k) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + k);
+  // 満 k 年後の命日。2月29日は、うるう年でない年は2月28日
+  function addYears(d, k) {
+    const r = new Date(d.getFullYear() + k, d.getMonth(), d.getDate());
+    return r.getMonth() === d.getMonth() ? r : new Date(d.getFullYear() + k, d.getMonth() + 1, 0);
+  }
+  function parse(v) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "");
+    if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 ? d : null;
+  }
+  function eraOf(y, m, d) {
+    for (const [name, sy, sm, sd] of ERAS) {
+      if ((y - sy || m - sm || d - sd) >= 0) return `${name}${y === sy ? "元" : y - sy + 1}年`;
+    }
+    return "";
+  }
+  const eraOfDate = (d) => eraOf(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  function eraOfYear(y) {
+    const a = eraOf(y, 1, 1), b = eraOf(y, 12, 31);
+    return a === b ? a : `${a}／${b}`;
+  }
+  // 命日までの土日：命日が土日ならその日、平日なら直前の土曜・日曜
+  function weekend(d) {
+    const w = d.getDay();
+    if (w === 0 || w === 6) return "当日が" + WD[w] + "曜";
+    return `${md(addDays(d, -w - 1))}・${md(addDays(d, -w))}`;
+  }
+
+  function row(cells, data, cls) {
+    const tr = document.createElement("tr");
+    Object.assign(tr.dataset, data);
+    if (cls) tr.className = cls;
+    tr.innerHTML = cells.map((c) => `<td>${c}</td>`).join("");
+    return tr;
+  }
+
+  function renderTable(t) {
+    $("tbl-year").textContent = `（${t}年・${eraOfYear(t)}）`;
+    $("tbl").replaceChildren(...NENKI.map(([name, k]) =>
+      row([name, `${t - k}年<br><small>${eraOfYear(t - k)}</small>`, `満${k}年`], { name, year: t - k })));
+  }
+
+  function err(text) {
+    $("msg").textContent = text;
+    $("msg").className = "msg err";
+    $("summary").hidden = true;
+    $("lists").hidden = true;
+    $("aff").hidden = true;
+    $("next").textContent = "";
+    $("mine").replaceChildren();
+    $("kinichi").replaceChildren();
+  }
+
+  function render() {
+    const t = parseInt($("t").value, 10);
+    renderTable(t);
+    const d = parse($("d").value);
+    if (!d) return err("亡くなった日を選んでください。");
+    if (d.getFullYear() < 1900) return err("1900年以降の日付を選んでください。");
+    if (d > TODAY) return err("今日より後の日付になっています。選び直してください。");
+
+    const list = NENKI.map(([name, k]) => ({ name, k, date: addYears(d, k) }));
+    const hit = list.find((x) => x.date.getFullYear() === t);
+    const nx = list.find((x) => x.date >= TODAY);
+
+    $("msg").className = "msg";
+    $("msg").textContent = `亡くなった日：${d.getFullYear()}年（${eraOfDate(d)}）${md(d)}`;
+    $("summary").hidden = false;
+    $("lists").hidden = false;
+    $("judge-label").textContent = `${t}年（${eraOfYear(t)}）の年忌`;
+    $("judge").textContent = hit ? hit.name : "なし";
+    $("judge-date").textContent = hit ? md(hit.date) : "—";
+    if (nx) {
+      const w = nx.date.getDay();
+      const we = w === 0 || w === 6 ? "" : `。直前の土日は${weekend(nx.date)}`;
+      $("next").textContent = `次の年忌：${nx.name} ${nx.date.getFullYear()}年（${eraOfDate(nx.date)}）${md(nx.date)}${we}`;
+    } else {
+      $("next").textContent = "五十回忌まで過ぎています。";
+    }
+
+    $("mine").replaceChildren(...list.map((x) => row(
+      [`${x.name}<br><small>満${x.k}年</small>`,
+       `${x.date.getFullYear()}年<br>${md(x.date)}<br><small>${eraOfDate(x.date)}</small>`,
+       weekend(x.date).replace("・", "<br>")],
+      { name: x.name, date: iso(x.date) },
+      x === hit ? "cur" : x.date < TODAY ? "past" : "")));
+    $("kinichi").replaceChildren(...KINICHI.map(([name, k]) => {
+      const x = addDays(d, k - 1);
+      return row([name, `${x.getFullYear()}年<br>${md(x)}`, `${k}日目`], { name, date: iso(x) }, x < TODAY ? "past" : "");
+    }));
+    renderAff(d, nx);
+  }
+
+  // 楽天アフィリエイト（検索結果行き）
+  const RAKUTEN_AFF_ID = "59e17ee6.acecc8a1.59e17ee7.58d95c3a";
+  const rakuten = (kw) =>
+    `https://hb.afl.rakuten.co.jp/ichiba/${RAKUTEN_AFF_ID}/?pc=` +
+    encodeURIComponent(`https://search.rakuten.co.jp/search/mall/${encodeURIComponent(kw)}/`) + "&link_type=text";
+  // 語はすべてこの AFF_KW に書く（deploy.py --aff がここから行き先を確かめる）
+  // 2026-12-28 アフィリエイト担当の案：今日の日付で場面を分ける。初七日まで（＋6日）と、次の年忌が181日以上先のときは出さない
+  const AFF_KW = {
+    四十九日: ["四十九日 香典返し", "法事 引き出物"],
+    年忌: ["法事 引き出物", "法事 お供え 個包装"],
+  };
+  const diff = (a, b) => Math.round((a - b) / 86400000); // a − b（日）
+  function renderAff(d, nx) {
+    const passed = diff(TODAY, d);
+    let kind = "";
+    if (passed >= 7 && passed <= 48) kind = "四十九日";
+    else if (passed > 48 && nx && diff(nx.date, TODAY) <= 180) kind = "年忌";
+    $("aff").hidden = !kind;
+    if (!kind) { $("aff-btns").replaceChildren(); return; }
+    $("aff-title").textContent = `${kind === "年忌" ? nx.name : kind}の法要の品を用意するとき`;
+    $("aff-note").textContent = kind === "年忌"
+      ? "日取りと人数が決まってから選ぶと、数の過不足を減らせます。届く日も先に確かめておきます。"
+      : "当日に渡す品と、後から届ける品は、分けて数を出しておきます。届く日も先に確かめておきます。";
+    $("aff-btns").replaceChildren(...AFF_KW[kind].map((kw) => {
+      const a = document.createElement("a");
+      a.href = rakuten(kw);
+      a.target = "_blank";
+      a.rel = "nofollow sponsored noopener";
+      a.textContent = `楽天市場で「${kw}」を見る`;
+      a.setAttribute("aria-label", `楽天市場で「${kw}」を検索（広告・新しいタブ）`);
+      return a;
+    }));
+  }
+
+  for (let y = TY; y <= TY + 5; y++) {
+    const o = document.createElement("option");
+    o.value = y;
+    o.textContent = `${y}年（${eraOfYear(y)}）`;
+    $("t").appendChild(o);
+  }
+  const ex = addDays(TODAY, 60); // 例：60日後に三回忌を迎える日付
+  $("t").value = ex.getFullYear();
+  $("d").max = iso(TODAY);
+  $("d").value = iso(addYears(ex, -2));
+  $("d").addEventListener("change", render);
+  $("d").addEventListener("input", render);
+  $("t").addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>
